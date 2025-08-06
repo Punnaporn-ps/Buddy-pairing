@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>สุ่มจับคู่บัดดี้</title>
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #e3f2fd;
+      color: #0d47a1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      color: #1565c0;
+    }
+    button {
+      background-color: #2196f3;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1976d2;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    li {
+      background-color: #bbdefb;
+      border: 1px solid #90caf9;
+      border-radius: 8px;
+      margin: 5px 0;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>สุ่มจับคู่บัดดี้ 💙</h1>
+  <button onclick="generateBuddyPairs()">จับคู่เลย!</button>
+  <ul id="result"></ul>
+
+  <script>
+    const groups = {
+      "โสภา นันทะศักดิ์": ["พวงมาลี รัตนธรรมพิศาล", "ผ่องศรี กันสิทธิ์", "นันท์นภัส ไชยเรือน", "โสภา นันทะศักดิ์", "รวิวรรณ พรมเสพสัก", "ปฏิภาณ สีวิจี๋", "จักรกฤต โชติพฤกษ์ชูกุล"],
+      "บรรณจง อุทธิยาเส้า": ["ทัศนาวลัย แสงนา", "บรรณจง อุทธิยาเส้า", "ยุวธิดา องค์จันต๊ะ", "พรพัสนันท์ คำซาวสัน", "คงสวัสดิ์ ปัญญาวงค์", "ณิชนันทน์ กันอุดร"],
+      "อำภา ทองแหง": ["อำภา ทองแหง", "วิสุทธิ์ มโนวงค์", "ภวันตรี มูลเทพ", "ภิภาพร อภิวงค์", "สุดธิดา เชื้อสกุล"],
+      "โยธกา มหาวรรณตัน": ["ประภาพรรณ ถาน้อย", "ทอปัท มหาวรรณตัน", "โยธกา มหาวรรณตัน", "ดรุณี จั่นสมพงษ์", "รัฐกาล ถาน้อย"],
+      "สมศักดิ์ ประกอบศิลป์": ["สมศักดิ์ ประกอบศิลป์", "นิกร อุดก๋าธง", "ดวงพร ประกอบศิลป์", "จินดารัตน์ ศรีแหลมสิงห์"],
+      "นงค์รัตน์ ป๊อกแจ้": ["นงค์รัตน์ ป๊อกแจ้", "มยุรี ปินทีโย", "อัมพาพันธ์ เป็งปาง", "สุทิน อินต๊ะนันท์", "กิตติภูมิ ปินตาแจ่ม"]
+    };
+
+    function getAllMembersWithGroup() {
+      let all = [];
+      for (const [manager, members] of Object.entries(groups)) {
+        for (const member of members) {
+          all.push({ name: member, group: manager });
+        }
+      }
+      return all;
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function generateBuddyPairs() {
+      let members = shuffle(getAllMembersWithGroup());
+      let result = [];
+
+      while (members.length >= 2) {
+        let person = members.shift();
+        let index = members.findIndex(m => m.group !== person.group);
+        if (index !== -1) {
+          let buddy = members.splice(index, 1)[0];
+          result.push(`${person.name} 🤝 ${buddy.name}`);
+        } else {
+          // ถ้าไม่มีคนจากกลุ่มอื่นเหลือ ให้ใส่กลับไปท้าย
+          members.push(person);
+        }
+
+        // ป้องกันลูปไม่จบ
+        if (members.length === 1) break;
+      }
+
+      const resultEl = document.getElementById("result");
+      resultEl.innerHTML = "";
+      if (result.length === 0) {
+        resultEl.innerHTML = '<li>จับคู่ไม่ได้ กรุณาลองใหม่</li>';
+      } else {
+        result.forEach(pair => {
+          const li = document.createElement("li");
+          li.textContent = pair;
+          resultEl.appendChild(li);
+        });
+        if (members.length === 1) {
+          const li = document.createElement("li");
+          li.textContent = `เหลือคนเดียว: ${members[0].name}`;
+          resultEl.appendChild(li);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
